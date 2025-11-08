@@ -158,19 +158,8 @@ export class CopyCipherFieldService {
    * Determines if TOTP generation is allowed for a cipher and user.
    */
   async totpAllowed(cipher: CipherViewLike): Promise<boolean> {
-    const activeAccount = await firstValueFrom(this.accountService.activeAccount$);
-    if (!activeAccount?.id) {
-      return false;
-    }
-
     const login = CipherViewLikeUtils.getLogin(cipher);
 
-    return (
-      !!login?.totp &&
-      (cipher.organizationUseTotp ||
-        (await firstValueFrom(
-          this.billingAccountProfileStateService.hasPremiumFromAnySource$(activeAccount.id),
-        )))
-    );
+    return !!login?.totp;
   }
 }

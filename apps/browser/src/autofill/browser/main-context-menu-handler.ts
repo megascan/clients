@@ -57,7 +57,6 @@ export class MainContextMenuHandler {
       id: COPY_VERIFICATION_CODE_ID,
       parentId: ROOT_ID,
       title: this.i18nService.t("copyVerificationCode"),
-      requiresPremiumAccess: true,
     },
     {
       id: SEPARATOR_ID + 1,
@@ -176,28 +175,17 @@ export class MainContextMenuHandler {
     this.initRunning = true;
 
     try {
-      const account = await firstValueFrom(this.accountService.activeAccount$);
-      const hasPremium =
-        !!account?.id &&
-        (await firstValueFrom(
-          this.billingAccountProfileStateService.hasPremiumFromAnySource$(account.id),
-        ));
-
       const isCardRestricted = (
         await firstValueFrom(this.restrictedItemTypesService.restricted$)
       ).some((rt) => rt.cipherType === CipherType.Card);
 
       for (const menuItem of this.initContextMenuItems) {
         const {
-          requiresPremiumAccess,
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
           requiresUnblockedUri, // destructuring this out of being passed to `create`
           ...otherOptions
         } = menuItem;
 
-        if (requiresPremiumAccess && !hasPremium) {
-          continue;
-        }
         if (menuItem.id?.startsWith(AUTOFILL_CARD_ID) && isCardRestricted) {
           continue;
         }
@@ -319,13 +307,7 @@ export class MainContextMenuHandler {
         await createChildItem(COPY_USERNAME_ID);
       }
 
-      const account = await firstValueFrom(this.accountService.activeAccount$);
-      const canAccessPremium =
-        !!account?.id &&
-        (await firstValueFrom(
-          this.billingAccountProfileStateService.hasPremiumFromAnySource$(account.id),
-        ));
-      if (canAccessPremium && (!cipher || !Utils.isNullOrEmpty(cipher.login?.totp))) {
+      if (!cipher || !Utils.isNullOrEmpty(cipher.login?.totp)) {
         await createChildItem(COPY_VERIFICATION_CODE_ID);
       }
 

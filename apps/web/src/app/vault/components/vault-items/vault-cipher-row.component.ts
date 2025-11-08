@@ -170,9 +170,7 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
   protected get showTotpCopyButton() {
     const login = CipherViewLikeUtils.getLogin(this.cipher);
 
-    const hasTotp = login?.totp ?? false;
-
-    return hasTotp && (this.cipher.organizationUseTotp || this.showPremiumFeatures);
+    return login?.totp ?? false;
   }
 
   protected get showFixOldAttachments() {

@@ -143,38 +143,18 @@ describe("context-menu", () => {
       expect(removeAllSpy).toHaveBeenCalledTimes(1);
     });
 
-    it("has menu enabled, but does not have premium", async () => {
-      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
-
-      const createdMenu = await sut.init();
-      expect(createdMenu).toBeTruthy();
-      expect(createSpy).toHaveBeenCalledTimes(10);
-    });
-
-    it("has menu enabled and has premium", async () => {
-      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(true));
-
+    it("has menu enabled", async () => {
       const createdMenu = await sut.init();
       expect(createdMenu).toBeTruthy();
       expect(createSpy).toHaveBeenCalledTimes(11);
     });
 
-    it("has menu enabled and has premium, but card type is restricted", async () => {
-      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(true));
-
+    it("has menu enabled, but card type is restricted", async () => {
       restricted$.next([{ cipherType: CipherType.Card, allowViewOrgIds: [] }]);
 
       const createdMenu = await sut.init();
       expect(createdMenu).toBeTruthy();
       expect(createSpy).toHaveBeenCalledTimes(10);
-    });
-    it("has menu enabled, does not have premium, and card type is restricted", async () => {
-      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
-      restricted$.next([{ cipherType: CipherType.Card, allowViewOrgIds: [] }]);
-
-      const createdMenu = await sut.init();
-      expect(createdMenu).toBeTruthy();
-      expect(createSpy).toHaveBeenCalledTimes(9);
     });
   });
 
@@ -217,7 +197,6 @@ describe("context-menu", () => {
     });
 
     it("create entry for each cipher piece", async () => {
-      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(true));
       const optionId = "arbitraryString";
       await sut.loadOptions("TEST_TITLE", optionId, createCipher());
 
@@ -243,8 +222,6 @@ describe("context-menu", () => {
     });
 
     it("creates a login/unlock item for each context menu action option when user is not authenticated", async () => {
-      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(true));
-
       const optionId = "NOOP";
       await sut.loadOptions("TEST_TITLE", optionId);
 
@@ -274,7 +251,6 @@ describe("context-menu", () => {
 
   describe("removeBlockedUriMenuItems", () => {
     it("removes menu items that require code injection", async () => {
-      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(true));
       autofillSettingsService.enableContextMenu$ = of(true);
       tokenService.hasAccessToken$.mockReturnValue(of(true));
 

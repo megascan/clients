@@ -135,36 +135,12 @@ describe("CopyCipherFieldService", () => {
         cipher.organizationUseTotp = false;
       });
 
-      it("should get TOTP code when allowed from premium", async () => {
-        billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(true));
+      it("should get TOTP code when totp is set", async () => {
         totpService.getCode$.mockReturnValue(of({ code: "123456", period: 30 }));
         const result = await service.copy(valueToCopy, actionType, cipher, skipReprompt);
         expect(result).toBeTruthy();
         expect(totpService.getCode$).toHaveBeenCalledWith(valueToCopy);
         expect(platformUtilsService.copyToClipboard).toHaveBeenCalledWith("123456");
-        expect(billingAccountProfileStateService.hasPremiumFromAnySource$).toHaveBeenCalledWith(
-          userId,
-        );
-      });
-
-      it("should get TOTP code when allowed from organization", async () => {
-        cipher.organizationUseTotp = true;
-        totpService.getCode$.mockReturnValue(of({ code: "123456", period: 30 }));
-        const result = await service.copy(valueToCopy, actionType, cipher, skipReprompt);
-        expect(result).toBeTruthy();
-        expect(totpService.getCode$).toHaveBeenCalledWith(valueToCopy);
-        expect(platformUtilsService.copyToClipboard).toHaveBeenCalledWith("123456");
-      });
-
-      it("should return early when the user is not allowed to use TOTP", async () => {
-        billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
-        const result = await service.copy(valueToCopy, actionType, cipher, skipReprompt);
-        expect(result).toBeFalsy();
-        expect(totpService.getCode$).not.toHaveBeenCalled();
-        expect(platformUtilsService.copyToClipboard).not.toHaveBeenCalled();
-        expect(billingAccountProfileStateService.hasPremiumFromAnySource$).toHaveBeenCalledWith(
-          userId,
-        );
       });
 
       it("should return early when TOTP is not set", async () => {
